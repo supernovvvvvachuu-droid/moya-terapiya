@@ -58,3 +58,73 @@ summary{cursor:pointer;font-weight:650}
 .reading dt{font-size:.875rem;color:var(--muted)}
 .reading dd{margin:0}
 @media print{body{background:white;color:black}.top,#nav,#toast,.no-print{display:none!important}main{max-width:none;padding:0}.hero,.card{background:white;border-color:#aaa}.card{break-inside:avoid}.long{break-inside:auto}.scroll{overflow:visible}thead{display:table-header-group}table{table-layout:fixed}td,th{padding:4px;overflow-wrap:anywhere;font-size:8pt}tr{break-inside:avoid}h1{font-size:32pt}.chart{max-height:120px}}
+
+@media screen {
+  :root{
+    --bg:#fbe8ed;--paper:#fffaf0;--ink:#4e312d;--muted:#73514d;
+    --rose:#873b56;--line:#d6a5af;--soft:#f6dce5;--green:#31644e;
+  }
+  body{
+    background-color:var(--bg);
+    background-image:radial-gradient(circle,#d49bad66 1.2px,transparent 1.5px),
+      repeating-linear-gradient(45deg,transparent 0 16px,#fff8f458 16px 32px);
+    background-size:17px 17px,auto;
+  }
+  .top{
+    min-height:76px;height:auto;margin-top:12px;padding-block:12px;
+    background:linear-gradient(180deg,#654139,#4c2c28);
+    border:2px solid #6d473d;border-radius:20px 20px 8px 8px;
+    box-shadow:inset 0 0 0 4px #f4c8d1,0 4px 12px #5e332325;
+    color:#fff9ed;
+  }
+  .top,.hero{width:100%}
+  .top .local{color:#ffe8ea;text-align:right}
+  .brand{font-family:Georgia,serif;font-size:clamp(1.05rem,5vw,1.42rem)}
+  .brand img{border:1px solid #f6d4da;background:#f7dce3}
+  main{padding-top:16px}
+  .hero{
+    position:relative;isolation:isolate;overflow:hidden;
+    padding:25px clamp(18px,5vw,34px) 30px;
+    border:1px solid #b87e87;border-radius:18px;
+    background-color:#fff8ef;
+    background-image:radial-gradient(circle,#eab6c369 1px,transparent 1.5px),
+      linear-gradient(120deg,#fff8ef 38%,#f8dce6);
+    background-size:9px 9px,auto;
+    box-shadow:inset 0 0 0 5px #fff9f3,0 4px 12px #6c3e3319;
+  }
+  .hero::before{
+    content:"";position:absolute;z-index:-1;top:15px;right:17px;width:62px;height:40px;
+    background:radial-gradient(ellipse at 50% 40%,#ae627a 0 7%,#f7d4df 8% 12%,transparent 13%),
+      conic-gradient(from 25deg at 50% 43%,transparent 0 29deg,#d988a0 29deg 90deg,transparent 90deg 122deg,#e7a3b5 122deg 146deg,transparent 146deg 177deg,#e7a3b5 177deg 202deg,transparent 202deg 227deg,#d988a0 227deg 295deg,transparent 295deg);
+    clip-path:polygon(0 10%,10% 3%,50% 34%,90% 3%,100% 10%,96% 66%,85% 70%,57% 47%,70% 95%,59% 90%,50% 69%,41% 90%,30% 95%,43% 47%,15% 70%,4% 66%);
+    opacity:.8;transform:rotate(11deg);
+  }
+  .hero::after{
+    content:"";position:absolute;left:5px;right:5px;bottom:5px;height:11px;
+    background:radial-gradient(circle at 8px 0,#fffaf0 0 6px,#cb95a4 6.5px 7.5px,transparent 8px) repeat-x,
+      radial-gradient(circle,#c98ea0 1px,transparent 1.5px) 4px 5px/16px 6px repeat-x;
+    background-size:16px 11px,16px 6px;pointer-events:none;
+  }
+  .hero h1{max-width:calc(100% - 44px);color:#623c3b;font-style:italic;letter-spacing:-.045em}
+  .hero .eyebrow{letter-spacing:.045em;font-size:.81rem;padding-right:48px}
+  .card{
+    border:1px solid #c994a1;border-radius:16px;background-color:var(--paper);
+    box-shadow:inset 0 0 0 4px #f9e6e9,0 2px 6px #67352a10;
+  }
+  .card h2,.card h3{color:#613934}
+  main>h2,.row>h2{font-family:Georgia,serif;color:#623c39}
+  .fieldset{border-style:dashed;background:#fff8f1}
+  input,textarea,select{background:#fffcf6;border-color:#c49ba2}
+  button,.button{border:1px solid #cc9aa7;background:linear-gradient(#fff0f2,#f4d8e1);color:#693746}
+  button.primary{background:#853c53;border-color:#853c53}
+  #nav{
+    padding:9px 4px calc(7px + env(safe-area-inset-bottom));border:2px solid #774f43;border-bottom:0;
+    background:#fff4ec;box-shadow:0 -4px 0 #f3c3cf,0 -7px 16px #56312a20;
+  }
+  #nav button{
+    border:1px solid transparent;border-radius:10px;font-size:clamp(.65rem,2.9vw,.84rem);
+    color:#70504c;
+  }
+  #nav button[aria-current=page]{border-color:#d1a0aa;background:#f5dbe3;color:#76334a}
+  @media(max-width:759px){.top{width:calc(100% - 22px)}}
+}

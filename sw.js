@@ -1,4 +1,4 @@
-const cacheName = 'my-therapy:'+self.registration.scope+':v2';
+const cacheName = 'my-therapy:'+self.registration.scope+':v3';
 const shell = ['./','index.html','style.css','app.js','core.js','storage.js','views.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
 self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell))));
 self.addEventListener('activate', event => event.waitUntil((async () => {
