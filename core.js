@@ -87,6 +87,14 @@ export const mg = row => number(row.strength * row.tablets) + ' мг';
 export const sleepMinutes = entry => validTime(entry.sleep) && validTime(entry.wake)
   ? (clockMinutes(entry.wake)-clockMinutes(entry.sleep)+1440)%1440 : null;
 const clockMinutes = t => Number(t.slice(0,2))*60+Number(t.slice(3));
+export const episodeLabels = {panic:'Паническая атака', low:'Ничего не хотелось делать'};
+export const blankDiary = () => ({scores:Object.fromEntries(Object.keys(metrics).map(key=>[key,null])),
+  weight:null,panic:0,sleep:'',wake:'',effects:'',notes:'',episodes:[]});
+export function normalizeEpisode(item) {
+  requireValue(object(item) && typeof item.id === 'string' && idPattern.test(item.id) &&
+    Object.hasOwn(episodeLabels,item.kind) && validTime(item.time) && string(item.note,2000));
+  return {id:item.id,kind:item.kind,time:item.time,note:item.note};
+}
 export function restore(value) {
   requireValue(object(value) && value.version === 1 && Array.isArray(value.meds) &&
     object(value.logs) && object(value.diary) && typeof value.reminders === 'boolean');
@@ -118,7 +126,12 @@ export function restore(value) {
       requireValue(e.scores[key] === null || integer(e.scores[key],0,10));
       scores[key] = e.scores[key];
     }
-    diary[date] = {scores,weight:e.weight,panic:e.panic,sleep:e.sleep,wake:e.wake,effects:e.effects,notes:e.notes};
+    const rawEpisodes = e.episodes === undefined ? [] : e.episodes;
+    requireValue(Array.isArray(rawEpisodes) && rawEpisodes.length <= 200);
+    const episodes = rawEpisodes.map(normalizeEpisode);
+    requireValue(new Set(episodes.map(item=>item.id)).size === episodes.length);
+    diary[date] = {scores,weight:e.weight,panic:e.panic,sleep:e.sleep,wake:e.wake,effects:e.effects,notes:e.notes,
+      ...(e.episodes === undefined ? {} : {episodes})};
   }
   return {version:1,meds,logs,diary,reminders:value.reminders};
 }

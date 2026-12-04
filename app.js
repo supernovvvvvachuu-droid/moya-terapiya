@@ -1,7 +1,7 @@
-import {metrics,today,addDays,validDate,fresh,normalizePlan,restore,schedule,stock,report,csv,calendar} from './core.js';
+import {metrics,today,addDays,validDate,fresh,normalizePlan,restore,schedule,stock,report,csv,calendar,blankDiary,normalizeEpisode} from './core.js';
 import {connect,read,update} from './storage.js';
 import {home,treatment,diary,stats,settings,stageEditor,doseEditor,duration,
-  intakeHeads,intakeRows,diaryHeads,diaryRows,shiftHeads,shiftRows} from './views.js';
+  intakeHeads,intakeRows,diaryHeads,diaryRows,shiftHeads,shiftRows,episodeHeads,episodeRows} from './views.js';
 
 const screen = document.querySelector('#screen');
 const nav = document.querySelector('#nav');
@@ -101,7 +101,7 @@ function exportReport(format) {
       [data.eligible.length ? Math.round(1000*data.taken/data.eligible.length)/10 : '',data.taken,
         data.eligible.filter(r=>r.status==='skipped').length,data.eligible.filter(r=>r.status==='pending').length],[],
       ['Приёмы'],intakeHeads,...intakeRows(data.rows),[],['Изменения схемы'],shiftHeads,...shiftRows(data.shifts),
-      [],['Дневник'],diaryHeads,...diaryRows(data.diary)];
+      [],['Дневник'],diaryHeads,...diaryRows(data.diary),[],['Отдельные события'],episodeHeads,...episodeRows(data.diary)];
     download('otchet-'+from+'_'+to+'.csv',csv(rows),'text/csv;charset=utf-8');
   } else writeJSON('otchet-'+from+'_'+to+'.json',{version:1,from,to,
     adherence:{taken:data.taken,due:data.eligible.length,percent:data.eligible.length?100*data.taken/data.eligible.length:null},
@@ -142,6 +142,24 @@ async function click(event) {
       return data;
     },'Приёмы отмечены.');
   }
+  if (action==='episode-edit' || action==='episode-cancel') {
+    const form=screen.querySelector('#episode');
+    const item=state.diary[diaryDate]?.episodes?.find(entry=>entry.id===id);
+    form.reset();
+    form.dataset.id=item?.id ?? '';
+    if (item) for (const key of ['kind','time','note']) form.elements[key].value=item[key];
+    form.querySelector('#episode-save').textContent=item?'Сохранить событие':'Добавить событие';
+    form.querySelector('#episode-cancel').hidden=!item;
+    if (item) form.elements.time.focus();
+  }
+  if (action==='episode-remove' && confirm('Удалить эту отдельную запись из дневника?')) {
+    const date=diaryDate;
+    await mutate(data=>{
+      const entry=data.diary[date];
+      if (entry) entry.episodes=(entry.episodes ?? []).filter(item=>item.id!==id);
+      return data;
+    },'Событие удалено.');
+  }
   if (action==='backup') writeJSON('moya-terapiya-'+today()+'.json',await read(db) ?? fresh());
   if (action==='csv' || action==='report-json') exportReport(action);
   if (action==='print') window.print();
@@ -178,7 +196,7 @@ async function saveDiary(form,explicit=false) {
   const entry={scores,sleep:fields.get('sleep'),wake:fields.get('wake'),panic:Number(fields.get('panic')),
     weight:fields.get('weight')===''?null:Number(fields.get('weight')),effects:fields.get('effects').trim(),notes:fields.get('notes').trim()};
   try {
-    state=await update(db,fresh,data=>{data.diary[date]=entry;return data;});
+    state=await update(db,fresh,data=>{data.diary[date]={...data.diary[date],...entry};return data;});
     output.textContent='Запись сохранена.';
     if (explicit) message('Запись сохранена.');
   } catch(error) {
@@ -216,6 +234,25 @@ async function submit(event) {
     return data;
   },'Остаток обновлён.');
   if (form.id==='diary') await saveDiary(form,true);
+  if (form.id==='episode') {
+    const date=form.dataset.date;
+    const editing=form.dataset.id;
+    if (!validDate(date) || date>today()) throw new Error('Выберите сегодняшнюю или прошедшую дату.');
+    const item=normalizeEpisode({id:editing || crypto.randomUUID(),kind:fields.get('kind'),
+      time:fields.get('time'),note:fields.get('note').trim()});
+    await mutate(data=>{
+      const entry=data.diary[date] ??= blankDiary();
+      const episodes=entry.episodes ??= [];
+      const index=episodes.findIndex(previous=>previous.id===item.id);
+      if (editing && index<0) throw new Error('Эта запись уже удалена.');
+      if (index>=0) episodes[index]=item;
+      else {
+        if (episodes.length>=200) throw new Error('Достигнут предел записей на один день.');
+        episodes.push(item);
+      }
+      return data;
+    },'Событие сохранено.');
+  }
   if (form.id==='period') {
     report(state,fields.get('from'),fields.get('to'));
     from=fields.get('from');to=fields.get('to');render();

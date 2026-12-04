@@ -1,4 +1,4 @@
-import {metrics,today,addDays,days,displayDate,number,schedule,changes,planAt,stock,required,mg,sleepMinutes} from './core.js';
+import {metrics,today,addDays,days,displayDate,number,schedule,changes,planAt,stock,required,mg,sleepMinutes,episodeLabels} from './core.js';
 
 export const esc = value => String(value ?? '').replace(/[&<>"']/g,c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 export const hero = (title,details='',eyebrow='') => `<header class="hero">${eyebrow ? '<p class="eyebrow">'+esc(eyebrow)+'</p>' : ''}<h1>${title}</h1>${details ? '<p>'+details+'</p>' : ''}</header>`;
@@ -87,13 +87,37 @@ export function diary(state,date) {
       <select name="${key}"><option value="">Не указано</option>${Array.from({length:11},(_,n) => `<option value="${n}" ${e?.scores[key]===n?'selected':''}>${n} из 10</option>`).join('')}</select></label>`).join('')}</div>
     <div class="card stack"><div class="grid"><label>Время засыпания<input name="sleep" type="time" value="${e?.sleep ?? ''}"></label>
       <label>Время пробуждения<input name="wake" type="time" value="${e?.wake ?? ''}"></label>
-      <label>Панические атаки, количество<input name="panic" required type="number" min="0" max="1000" value="${e?.panic ?? 0}"></label>
+      <label>Панические атаки без отдельной записи<input name="panic" required type="number" min="0" max="1000" value="${e?.panic ?? 0}"></label>
       <label>Вес, кг (необязательно)<input name="weight" type="number" min="0.1" max="1000" step="any" value="${e?.weight ?? ''}"></label></div>
       <output id="sleep-duration"></output>
       <label>Побочные эффекты<textarea name="effects" maxlength="5000">${esc(e?.effects)}</textarea></label>
       <label>Заметки<textarea name="notes" maxlength="10000">${esc(e?.notes)}</textarea></label></div>
-    <div class="actions"><button class="primary">Сохранить запись</button><output id="diary-save" class="muted" aria-live="polite">Изменения сохраняются автоматически.</output></div></form>`;
+    <div class="actions"><button class="primary">Сохранить запись</button><output id="diary-save" class="muted" aria-live="polite">Изменения сохраняются автоматически.</output></div></form>`+episodesView(e,date);
 }
+function episodesView(entry,date) {
+  const episodes = [...(entry?.episodes ?? [])].sort((a,b)=>a.time.localeCompare(b.time));
+  return `<section class="card episodes"><h2>Отдельные события дня</h2>
+    <p class="muted">Укажите время панической атаки или момента, когда ничего не хотелось делать. Добавьте ситуацию и свои наблюдения.</p>
+    ${episodes.length ? episodes.map(item=>`<article class="card">
+      <h3>${item.time} · ${episodeLabels[item.kind]}</h3>
+      ${item.note ? '<p class="notes">'+esc(item.note)+'</p>' : ''}
+      <div class="actions"><button data-action="episode-edit" data-id="${item.id}">Изменить</button>
+      <button data-action="episode-remove" data-id="${item.id}">Удалить</button></div></article>`).join('') :
+      '<p class="muted">Отдельных событий пока нет.</p>'}
+    <form id="episode" class="stack" data-date="${date}">
+      <div class="grid"><label>Событие<select name="kind">
+        ${Object.entries(episodeLabels).map(([key,title])=>`<option value="${key}">${title}</option>`).join('')}
+      </select></label><label>Время<input required type="time" name="time"></label></div>
+      <label id="episode-note-label">Что происходило в этот момент?
+      <textarea name="note" maxlength="2000" placeholder="Например, где я была и что происходило перед этим"></textarea></label>
+      <div class="actions"><button class="primary" id="episode-save">Добавить событие</button>
+      <button type="button" data-action="episode-cancel" id="episode-cancel" hidden>Отмена</button></div>
+    </form></section>`;
+}
+const panicTotal = e => e.panic + (e.episodes ?? []).filter(item=>item.kind==='panic').length;
+export const episodeHeads = ['Дата','Время','Событие','Ситуация и наблюдения'];
+export const episodeRows = entries => entries.flatMap(([date,e])=>[...(e.episodes ?? [])]
+  .sort((a,b)=>a.time.localeCompare(b.time)).map(item=>[date,item.time,episodeLabels[item.kind],item.note]));
 export function duration(e) {
   const minutes = sleepMinutes(e);
   return minutes === null ? 'Продолжительность сна появится после ввода обоих значений.' : `Продолжительность сна · ${Math.floor(minutes/60)} ч ${minutes%60} мин`;
@@ -103,7 +127,7 @@ const table = (heads,rows) => '<div class="scroll"><table><thead><tr>'+heads.map
 export const intakeHeads = ['Дата','Время','Препарат','Доза','Таблеток','Отметка'];
 export const intakeRows = rows => rows.map(r=>[r.date,r.time,r.name,mg(r),r.tablets,statusLabel[r.status]]);
 export const diaryHeads = ['Дата',...Object.values(metrics),'Засыпание','Пробуждение','Сон, мин','Панические атаки','Вес, кг','Побочные эффекты','Заметки'];
-export const diaryRows = entries => entries.map(([date,e])=>[date,...Object.keys(metrics).map(k=>e.scores[k]),e.sleep,e.wake,sleepMinutes(e),e.panic,e.weight,e.effects,e.notes]);
+export const diaryRows = entries => entries.map(([date,e])=>[date,...Object.keys(metrics).map(k=>e.scores[k]),e.sleep,e.wake,sleepMinutes(e),panicTotal(e),e.weight,e.effects,e.notes]);
 export const shiftHeads = ['Дата','Препарат','Действующие приёмы'];
 export const shiftRows = shifts => shifts.map(s=>[s.date,s.name,doseList(s.doses,s.strength)]);
 const clock = value => value ? Number(value.slice(0,2))+Number(value.slice(3))/60 : null;
@@ -111,7 +135,7 @@ export function charts(data) {
   const series = [...Object.entries(metrics).map(([key,title]) => [title,e=>e.scores[key],10]),
     ['Продолжительность сна, ч',e=>sleepMinutes(e) === null ? null : sleepMinutes(e)/60],
     ['Засыпание, час',e=>clock(e.sleep),24],['Пробуждение, час',e=>clock(e.wake),24],
-    ['Панические атаки',e=>e.panic],['Вес, кг',e=>e.weight]];
+    ['Панические атаки',panicTotal],['Вес, кг',e=>e.weight]];
   return series.map(([title,get,limit]) => {
     const points = data.diary.map(([d,e])=>[d,get(e)]).filter(([,v])=>v!==null);
     if (!points.length) return `<article class="card"><h3>${title}</h3><p class="muted">Нет записей за период.</p></article>`;
@@ -145,6 +169,8 @@ export function stats(data,from,to) {
     <section class="card long"><h2>Средние баллы по неделям</h2>${table(['Неделя',...Object.values(metrics)],weekRows)}</section>
     <section class="card long"><h2>Запланированные и фактические приёмы</h2>${data.rows.length?table(intakeHeads,intakeRows(data.rows)):'<p>За период приёмов нет.</p>'}</section>
     <section class="card long"><h2>История побочных эффектов</h2>${data.diary.some(([,e])=>e.effects.trim()) ? table(['Дата','Побочные эффекты'],data.diary.filter(([,e])=>e.effects.trim()).map(([d,e])=>[d,e.effects])) : '<p>За период побочные эффекты не записаны.</p>'}</section>
+    <section class="card long"><h2>Отдельные события дневника</h2>${episodeRows(data.diary).length ?
+      table(episodeHeads,episodeRows(data.diary)) : '<p>За период отдельных событий нет.</p>'}</section>
     <section class="card long"><h2>Записи дневника</h2>${data.diary.length ? diaryRows(data.diary).map(([date,...values])=>
       `<article class="card"><h3>${displayDate(date)}</h3><dl class="reading">${values.map((v,i)=>v === null || v === '' ? '' :
         `<div><dt>${diaryHeads[i+1]}</dt><dd class="notes">${esc(v)}</dd></div>`).join('')}</dl></article>`).join(''):'<p>За период записей нет.</p>'}</section>`;
