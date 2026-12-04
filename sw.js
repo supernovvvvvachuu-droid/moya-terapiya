@@ -1,6 +1,11 @@
-const cacheName = 'my-therapy:'+self.registration.scope+':v3';
+const cacheName = 'my-therapy:'+self.registration.scope+':v4';
 const shell = ['./','index.html','style.css','app.js','core.js','storage.js','views.js','manifest.webmanifest','icon.svg','icon-192.png','icon-512.png'];
-self.addEventListener('install', event => event.waitUntil(caches.open(cacheName).then(cache => cache.addAll(shell))));
+self.addEventListener('install', event => event.waitUntil((async () => {
+  const cache = await caches.open(cacheName);
+  const files = shell.map(path => new Request(new URL(path,self.registration.scope),{cache:'reload'}));
+  await cache.addAll(files);
+  await self.skipWaiting();
+})()));
 self.addEventListener('activate', event => event.waitUntil((async () => {
   for (const key of await caches.keys()) if (key.startsWith('my-therapy:'+self.registration.scope+':') && key !== cacheName) await caches.delete(key);
   await self.clients.claim();
