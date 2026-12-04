@@ -1,0 +1,60 @@
+*{box-sizing:border-box}
+:root{color-scheme:light;--bg:#fcf7f5;--paper:#fffdfc;--ink:#34242b;--muted:#735b64;--rose:#8e4358;--line:#eadce0;--soft:#f4e3e7;--green:#31644e;font:16px/1.5 system-ui,sans-serif}
+body{margin:0;background:var(--bg);color:var(--ink)}
+.top,main{max-width:760px;margin:auto;padding-inline:clamp(16px,5vw,36px)}
+.top{height:82px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.brand{display:flex;align-items:center;gap:11px;font-size:1.16rem;font-weight:720}
+.brand img{border-radius:14px}
+.local{color:var(--muted);font-size:.82rem}
+main{padding-bottom:calc(106px + env(safe-area-inset-bottom));outline:none}
+h1,h2,h3,p{margin:0 0 10px}
+h1{font-family:Georgia,serif;font-weight:500;line-height:1.06;font-size:clamp(2.4rem,8vw,4rem);letter-spacing:-.05em}
+h2{font-size:1.25rem;line-height:1.25}
+h3{font-size:1rem}
+.hero{padding:26px clamp(18px,5vw,34px);background:linear-gradient(125deg,#f3dbe2,#f8ede8);border-radius:27px;margin-bottom:22px}
+.hero p:last-child,.card p:last-child{margin-bottom:0}
+.eyebrow{font-size:.86rem;color:var(--rose);font-weight:680}
+.muted,small{color:var(--muted)}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:clamp(14px,4vw,22px);margin:12px 0;overflow-wrap:anywhere}
+.row,.actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.between{justify-content:space-between}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:12px}
+.grid .card{margin:0}
+.stack{display:grid;gap:12px}
+label{display:grid;gap:4px;font-size:.94rem;color:var(--muted)}
+input,textarea,select,button{font:inherit}
+input,textarea,select{width:100%;min-width:0;border:1px solid #d9c4cb;border-radius:11px;background:#fff;color:var(--ink);padding:9px 10px}
+input[type=range]{accent-color:var(--rose);padding:0;min-height:44px}
+input[type=checkbox]{width:20px;height:20px;accent-color:var(--rose)}
+textarea{min-height:85px;resize:vertical}
+button,.button{border:0;border-radius:12px;min-height:44px;padding:8px 14px;background:var(--soft);color:#713349;font-weight:650;cursor:pointer}
+button.primary{background:var(--rose);color:white}
+button[aria-pressed=true]{background:#e2eee5;color:var(--green)}
+button.skip[aria-pressed=true]{background:#f1dbdf;color:#793348}
+button:disabled{opacity:.55;cursor:default}
+:focus-visible{outline:2px solid var(--rose);outline-offset:3px}
+#nav{position:fixed;bottom:0;left:0;right:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));max-width:760px;margin:auto;padding:7px 4px calc(7px + env(safe-area-inset-bottom));border:1px solid var(--line);border-bottom:0;border-radius:20px 20px 0 0;background:#fffdfc;z-index:2}
+#nav button{background:transparent;padding:4px 0;display:grid;justify-items:center;gap:2px;font-size:clamp(.65rem,2.9vw,.84rem);color:var(--muted)}
+#nav button[aria-current=page]{background:var(--soft);color:var(--rose)}
+#nav svg{width:22px;height:22px}
+#toast{position:fixed;z-index:3;bottom:calc(76px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);width:max-content;max-width:90vw;background:var(--ink);color:white;border-radius:12px;padding:8px 14px}
+#toast:empty{display:none}
+.fieldset{margin:0;border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+legend{font-weight:650}
+.dose{margin-block:10px}
+.dose label{flex:1;min-width:90px}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+th,td{text-align:left;padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.scroll{overflow:auto}
+.chart{width:100%;height:auto;display:block;color:var(--rose)}
+.chart text{fill:var(--muted);font-size:13px}
+.chart .gridline{stroke:var(--line)}
+.chart .change{stroke:#b07083;stroke-dasharray:4 4}
+.chart .trace{stroke:currentColor;fill:none;stroke-width:2}
+.chart circle{fill:currentColor}
+.notes{white-space:pre-wrap}
+summary{cursor:pointer;font-weight:650}
+.reading{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px;margin:0}
+.reading dt{font-size:.875rem;color:var(--muted)}
+.reading dd{margin:0}
+@media print{body{background:white;color:black}.top,#nav,#toast,.no-print{display:none!important}main{max-width:none;padding:0}.hero,.card{background:white;border-color:#aaa}.card{break-inside:avoid}.long{break-inside:auto}.scroll{overflow:visible}thead{display:table-header-group}table{table-layout:fixed}td,th{padding:4px;overflow-wrap:anywhere;font-size:8pt}tr{break-inside:avoid}h1{font-size:32pt}.chart{max-height:120px}}
